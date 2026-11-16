@@ -1,6 +1,7 @@
 package org.openthinclient.manager.standalone;
 
 import org.openthinclient.manager.standalone.config.ManagerStandaloneServerConfiguration;
+import org.openthinclient.manager.standalone.config.service.VersionedVaadinResourcesConfiguration;
 import org.openthinclient.manager.standalone.patch.PatchManagerHome;
 import org.openthinclient.splash.SplashServer;
 import org.openthinclient.service.common.home.impl.ManagerHomeFactory;
@@ -58,7 +59,10 @@ public class ApplicationControl {
                             "========================================================", //
                     managerHomeFactory.getManagerHomeDirectory());
             // execute the first time installation
-            context = SpringApplication.run(WizardApplicationConfiguration.class, args);
+            context = SpringApplication.run(new Class<?>[] {
+                    WizardApplicationConfiguration.class,
+                    VersionedVaadinResourcesConfiguration.class
+            }, args);
         }
         context.addApplicationListener(event -> {
             if (event instanceof RestartApplicationEvent) {

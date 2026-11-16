@@ -195,6 +195,7 @@ public class WebApplicationSecurityConfiguration {
       http.requestMatchers().antMatchers(
           vaadinServletUrlMapping + "**",
           "/VAADIN/**",
+          "/assets/*/VAADIN/**",
           "/openthinclient/files/**",
           "/ws/**"
         ).and()
@@ -203,6 +204,7 @@ public class WebApplicationSecurityConfiguration {
           .antMatchers(vaadinServletUrlMapping + "UIDL/**").permitAll()
           .antMatchers(vaadinServletUrlMapping + "HEARTBEAT/**").permitAll()
           .antMatchers("/VAADIN/**").permitAll()
+          .antMatchers("/assets/*/VAADIN/**").permitAll()
           .antMatchers("/openthinclient/files/**").permitAll()
           .antMatchers("/ws/**").permitAll()
           .anyRequest().authenticated();
