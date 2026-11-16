@@ -10,14 +10,25 @@ import java.util.Objects;
 public class Item {
 
   private String name;
+  private String nameLower;
   private String description;
+  private String descriptionLower;
+  private String macAddress;
+  private String macAddressLower;
+  private String macAddressNormalized;
   private Type type;
 
   private List<ItemConfiguration> configuration = new ArrayList<>();
 
-  public Item(String name, Type type) {
-    this.name = name;
+  public Item(Type type, String name, String description) {
+    this(type, name, description, null);
+  }
+
+  public Item(Type type, String name, String description, String macAddress) {
     this.type = type;
+    setName(name);
+    setDescription(description);
+    setMacAddress(macAddress);
   }
 
   public String getName() {
@@ -25,7 +36,9 @@ public class Item {
   }
 
   public void setName(String name) {
+    if (name == null) name = "";
     this.name = name;
+    this.nameLower = name.toLowerCase();
   }
 
   public String getDescription() {
@@ -33,7 +46,20 @@ public class Item {
   }
 
   public void setDescription(String description) {
+    if (description == null) description = "";
     this.description = description;
+    this.descriptionLower = description.toLowerCase();
+  }
+
+  public String getMacAddress() {
+    return macAddress;
+  }
+
+  public void setMacAddress(String macAddress) {
+    if (macAddress == null) macAddress = "";
+    this.macAddress = macAddress;
+    this.macAddressLower = macAddress.toLowerCase();
+    this.macAddressNormalized = macAddressLower.replace(":", "");
   }
 
   public Type getType() {
@@ -59,6 +85,13 @@ public class Item {
 
   public ItemConfiguration getConfiguration(String key) {
     return this.configuration.stream().filter(ic -> ic.getKey().equals(key)).findAny().orElse(new ItemConfiguration(key, null));
+  }
+
+  public boolean matchesFilterLower(String filter) {
+    return nameLower.contains(filter)
+        || descriptionLower.contains(filter)
+        || macAddressLower.contains(filter)
+        || macAddressNormalized.contains(filter);
   }
 
   @Override

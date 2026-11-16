@@ -209,7 +209,10 @@ public final class ApplicationView extends AbstractProfileView<Application> {
         ApplicationGroup applicationGroup =  first.get();
         LOGGER.info("ApplicationGroup {} with applications {} loaded.", applicationGroup.getName(), applicationGroup.getApplications());
         return applicationGroup.getApplications().stream()
-          .map(m -> new Item(m.getName(), Item.Type.APPLICATION))
+          .map(m -> new Item(
+              Item.Type.APPLICATION,
+              m.getName(),
+              m.getDescription()))
           .collect(Collectors.toList());
       } else {
         return new ArrayList<>();

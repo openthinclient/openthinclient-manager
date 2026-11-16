@@ -15,7 +15,6 @@ import org.openthinclient.common.model.User;
 import org.openthinclient.common.model.service.ClientService;
 import org.openthinclient.web.i18n.ConsoleWebMessages;
 import org.openthinclient.web.thinclient.ProfilePropertiesBuilder;
-import org.springframework.web.util.HtmlUtils;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -305,22 +304,12 @@ public class ProfilesListOverviewPanel extends CssLayout {
         }
       }
 
-      StringBuilder caption = new StringBuilder();
-      caption.append("<span class=\"name\">")
-              .append(HtmlUtils.htmlEscape(directoryObject.getName()))
-              .append("</span>");
       String description = directoryObject.getDescription();
-      if (description != null && !description.isEmpty()) {
-        caption.append("\n\n<span class=\"description\">")
-        .append(HtmlUtils.htmlEscape(description))
-        .append("</span>");
-      }
-      if (isClient) {
-        caption.append("\n\n<span class=\"mac\">")
-                .append(((ClientMetaData)directoryObject).getMacAddress())
-                .append("</span>");
-      }
-      button.setCaption(caption.toString());
+      String mac = isClient ?
+          ((ClientMetaData) directoryObject).getMacAddress()
+          : null;
+      button.setCaption(ItemDetailsComponent.toHtml(directoryObject.getName(),
+                                                    description, mac));
 
       button.addStyleNames(
         ValoTheme.BUTTON_BORDERLESS_COLORED,

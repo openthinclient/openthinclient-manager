@@ -188,7 +188,7 @@ public class ProfilePropertiesBuilder {
    */
   public static List<Item> createItems(Collection<? extends DirectoryObject> directoryObjects) {
     return directoryObjects.stream()
-            .map(directoryObject -> new Item(directoryObject.getName(), getType(directoryObject.getClass())))
+            .map(ProfilePropertiesBuilder::createItem)
             .collect(Collectors.toList());
   }
 
@@ -204,8 +204,18 @@ public class ProfilePropertiesBuilder {
     }
     return members.stream()
             .filter(member -> member.getClass() == clazz)
-            .map(member -> new Item(member.getName(), getType(member.getClass())))
+            .map(ProfilePropertiesBuilder::createItem)
             .collect(Collectors.toList());
+  }
+
+  private static Item createItem(DirectoryObject directoryObject) {
+    String macAddress = null;
+    if (directoryObject instanceof ClientMetaData)
+      macAddress = ((ClientMetaData) directoryObject).getMacAddress();
+    return new Item(getType(directoryObject.getClass()),
+                    directoryObject.getName(),
+                    directoryObject.getDescription(),
+                    macAddress);
   }
 
   /**

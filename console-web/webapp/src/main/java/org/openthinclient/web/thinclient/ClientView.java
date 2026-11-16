@@ -356,7 +356,10 @@ public final class ClientView extends AbstractProfileView<Client> {
                                             .findFirst();
       if (first.isPresent()) {
         return first.get().getApplications().stream()
-          .map(m -> new Item(m.getName(), Item.Type.APPLICATION))
+          .map(m -> new Item(
+              Item.Type.APPLICATION,
+              m.getName(),
+              m.getDescription()))
           .collect(Collectors.toList());
       } else {
         return new ArrayList<>();

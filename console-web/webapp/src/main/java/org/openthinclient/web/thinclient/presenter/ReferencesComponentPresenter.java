@@ -10,6 +10,7 @@ import com.vaadin.server.SerializablePredicate;
 import org.openthinclient.web.component.Popup;
 import org.openthinclient.web.i18n.ConsoleWebMessages;
 import org.openthinclient.web.thinclient.component.ItemButtonComponent;
+import org.openthinclient.web.thinclient.component.ItemDetailsComponent;
 import org.openthinclient.web.thinclient.component.ReferencesComponent;
 import org.openthinclient.web.thinclient.model.Item;
 
@@ -100,7 +101,8 @@ public class ReferencesComponentPresenter {
     TextField filter = new TextField();
     filter.setPlaceholder(mc.getMessage(ConsoleWebMessages.UI_PACKAGEMANAGER_SEARCHFIELD_INPUTPROMPT));
     filter.addValueChangeListener(event1 -> {
-      itemListDataProvider.setFilter(Item::getName, s -> s.toLowerCase().contains(event1.getValue().toLowerCase()));
+      String value = event1.getValue().toLowerCase();
+      itemListDataProvider.setFilter(item -> item.matchesFilterLower(value));
       updateSelectAll();
     });
     itemListDataProvider.clearFilters();
@@ -135,7 +137,7 @@ public class ReferencesComponentPresenter {
     referencesGrid.setDataProvider(itemListDataProvider);
     referencesGrid.setSelectionMode(Grid.SelectionMode.NONE);
     referencesGrid.removeHeaderRow(0);
-    referencesGrid.addComponentColumn(this::createItemCheckBox);
+    referencesGrid.addComponentColumn(this::createItemRow);
     referencesGrid.setBodyRowHeight(32);
     table.addComponent(referencesGrid);
     multiSelectPopup.addContent(table);
@@ -155,8 +157,8 @@ public class ReferencesComponentPresenter {
     selectAllIgnoreValueChange = false;
   }
 
-  private CheckBox createItemCheckBox(Item item) {
-    CheckBox checkBox = new CheckBox(item.getName(), currentReferencedItems.contains(item));
+  private Component createItemRow(Item item) {
+    CheckBox checkBox = new CheckBox("", currentReferencedItems.contains(item));
     allCheckBoxes.add(item, checkBox);
     checkBox.addValueChangeListener(e -> {
       if(!checkBoxesIgnoreValueChange) {
@@ -169,7 +171,19 @@ public class ReferencesComponentPresenter {
         updateSelectAll();
       }
     });
-    return checkBox;
+    CssLayout row = new CssLayout();
+    row.addStyleName("reference-row");
+    row.addComponents(
+      checkBox,
+      new ItemDetailsComponent(
+          item.getName(), item.getDescription(), item.getMacAddress())
+    );
+    row.addLayoutClickListener(event -> {
+      if (event.getClickedComponent() != checkBox) {
+        checkBox.setValue(!checkBox.getValue());
+      }
+    });
+    return row;
   }
 
   public void setProfileReferenceChangedConsumer(Consumer<List<Item>> consumer) {
