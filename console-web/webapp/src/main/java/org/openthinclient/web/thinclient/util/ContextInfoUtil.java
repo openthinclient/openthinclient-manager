@@ -39,9 +39,10 @@ public class ContextInfoUtil {
 		if(KBURLPrefix == null || kbArticle == null) {
 			return null;
 		} else {
-			return String.format("<a href=\"%s%s%s\" class=\"kblink\" target=\"_blank\">%s</a>",
+			return String.format("<a href=\"%s%s?lang=%s\" class=\"kblink\" target=\"_blank\">%s</a>",
 					KBURLPrefix, kbArticle,
-					UI.getCurrent().getLocale().getLanguage().equals("de")? "" : "#googtrans(de|en)",
+					UI.getCurrent().getLocale().getLanguage().equals("de")?
+							"de" : "en",
 					mc.getMessage(UI_PROFILE_TIP_LINK));
 		}
 	}
